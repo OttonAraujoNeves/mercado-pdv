@@ -1,10 +1,10 @@
-# 🛒 Mercado PDV — Varejo & Atacado
+#  Mercado PDV — Varejo & Atacado
 
 Sistema de ponto de venda (PDV) para mercado varejista e atacadista, com balança,
 leitor de código de barras e pagamentos em dinheiro, cartão e PIX.
 Feito 100% em HTML + CSS + JavaScript puro — **sem instalação, sem dependências**.
 
-## ▶️ Como executar
+##  Como executar
 
 **Opção 1 (mais simples):** dê dois cliques em `index.html` — abre direto no navegador.
 
@@ -17,7 +17,7 @@ npx serve .        # ou: python -m http.server 8000
 
 Os dados (estoque, vendas, ajustes) ficam salvos no `localStorage` do navegador.
 
-## ✨ Funcionalidades
+##  Funcionalidades
 
 - **Varejo & Atacado** — todo produto tem dois preços. O preço de atacado entra
   automaticamente quando a quantidade atinge o mínimo do produto (ex.: 6+ un),
@@ -35,7 +35,7 @@ Os dados (estoque, vendas, ajustes) ficam salvos no `localStorage` do navegador.
 - **Histórico de vendas** — resumo do dia (faturamento, ticket médio) e reimpressão de cupom.
 - **Cupom não fiscal** — com impressão formatada para bobina de 76mm.
 
-## ⌨️ Atalhos
+##  Atalhos
 
 | Tecla | Ação |
 |---|---|
@@ -47,7 +47,7 @@ Os dados (estoque, vendas, ajustes) ficam salvos no `localStorage` do navegador.
 | `Enter` | Confirmar (busca, balança, dinheiro) |
 | `Esc` | Voltar / fechar |
 
-## 🏷️ Códigos para teste
+##  Códigos para teste
 
 Use o botão **🧪 Leitor** no caixa para ver/bipar todos os códigos. Exemplos:
 
@@ -58,7 +58,7 @@ Use o botão **🧪 Leitor** no caixa para ver/bipar todos os códigos. Exemplos
 
 Digitar o código no campo de busca + `Enter` equivale a bipar.
 
-## ⚠️ Observações
+##  Observações
 
 - O QR Code PIX usa o formato oficial (BR Code/EMV com CRC16), mas a chave é
   fictícia — configure a sua em **⚙️ Ajustes** se quiser testar com um app de banco.
