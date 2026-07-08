@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mercado PDV — Varejo &amp; Atacado</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app">
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-emoji">🛒</span>
+      <div class="logo-txt">
+        <b>Mercado<span class="grad">PDV</span></b>
+        <small id="storeNameSide">Mercado Estrela</small>
+      </div>
+    </div>
+    <nav class="side-nav">
+      <button class="nav-btn active" data-view="caixa"><i>🧾</i><span>Caixa</span></button>
+      <button class="nav-btn" data-view="estoque"><i>📦</i><span>Estoque</span></button>
+      <button class="nav-btn" data-view="vendas"><i>📈</i><span>Vendas</span></button>
+    </nav>
+    <div class="side-foot">
+      <button class="nav-btn" id="btnHelp"><i>⌨️</i><span>Atalhos</span></button>
+      <button class="nav-btn" id="btnSound"><i id="soundIcon">🔊</i><span>Sons</span></button>
+      <button class="nav-btn" id="btnConfig"><i>⚙️</i><span>Ajustes</span></button>
+      <div class="clockbox">
+        <b id="clock">--:--:--</b>
+        <small id="dateLabel"></small>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <main>
+
+    <!-- ============ VIEW: CAIXA ============ -->
+    <section id="view-caixa" class="view">
+      <div class="pdv-top">
+        <div class="scanwrap">
+          <span class="scan-ico">▐║▌│</span>
+          <input id="scanInput" autocomplete="off" spellcheck="false"
+                 placeholder="Bipe o código de barras ou busque por nome…  (F6)">
+        </div>
+        <button class="btn btn-ghost" id="btnSimulator" title="Simular leitor de código de barras">🧪 Leitor</button>
+        <button class="btn btn-ghost" id="btnCamera" hidden title="Ler código pela câmera">📷 Câmera</button>
+        <div class="segmented" id="modeToggle" title="Alternar modo de preços (F9)">
+          <button data-mode="varejo" class="active">🛒 Varejo</button>
+          <button data-mode="atacado">📦 Atacado</button>
+        </div>
+      </div>
+
+      <div class="pdv-body">
+        <div class="catalog">
+          <div class="chips" id="chipRow"></div>
+          <div class="grid" id="productGrid"></div>
+        </div>
+
+        <aside class="cart">
+          <div class="cart-head">
+            <div class="sale-id"><small>VENDA</small><b id="saleNumber">#000001</b></div>
+            <span class="chip" id="cartCount">0 itens</span>
+          </div>
+          <div class="cart-list" id="cartList"></div>
+          <div class="cart-foot">
+            <div class="economy" id="economyRow" hidden>🏷️ Economia atacado: <b id="economyValue">R$ 0,00</b></div>
+            <div class="total-row"><span>TOTAL</span><b id="totalValue">R$ 0,00</b></div>
+            <div class="cart-actions">
+              <button class="btn btn-danger-ghost" id="btnCancelSale">✕ Cancelar <kbd>F4</kbd></button>
+              <button class="btn btn-primary btn-big" id="btnPay">💰 PAGAR <kbd>F2</kbd></button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: ESTOQUE ============ -->
+    <section id="view-estoque" class="view" hidden>
+      <div class="view-head">
+        <h2>📦 Estoque</h2>
+        <div class="view-head-actions">
+          <button class="btn btn-ghost" id="btnResetDemo">♻️ Restaurar demo</button>
+          <button class="btn btn-primary" id="btnNewProduct">➕ Novo produto</button>
+        </div>
+      </div>
+      <div class="filters">
+        <input id="stSearch" placeholder="🔍 Buscar produto, código ou barras…" autocomplete="off">
+        <select id="stCat"><option value="">Todas as categorias</option></select>
+        <label class="check"><input type="checkbox" id="stLow"> Só estoque baixo</label>
+        <span class="muted" id="stCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Código</th><th>Cód. barras</th><th>Produto</th><th>Categoria</th><th>Un.</th>
+              <th class="num">Varejo</th><th class="num">Atacado</th><th class="num">Estoque</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="stockRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: VENDAS ============ -->
+    <section id="view-vendas" class="view" hidden>
+      <div class="view-head"><h2>📈 Vendas</h2></div>
+      <div class="sum-cards">
+        <div class="sum-card"><small>Vendas hoje</small><b id="sumQtd">0</b><i>🧾</i></div>
+        <div class="sum-card"><small>Faturamento hoje</small><b id="sumFat">R$ 0,00</b><i>💰</i></div>
+        <div class="sum-card"><small>Ticket médio</small><b id="sumTicket">R$ 0,00</b><i>📊</i></div>
+        <div class="sum-card"><small>Itens vendidos hoje</small><b id="sumItens">0</b><i>🛍️</i></div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Venda</th><th>Data / hora</th><th>Modo</th><th class="num">Itens</th><th>Pagamento</th><th class="num">Total</th><th></th></tr>
+          </thead>
+          <tbody id="salesRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===================== MODAL: BALANÇA ===================== -->
+<div class="modal" id="modalScale">
+  <div class="m-card m-scale">
+    <div class="m-head"><h3>⚖️ Balança</h3><button class="x" data-close>✕</button></div>
+    <div class="scale-prod">
+      <div><b id="scaleProdName">Produto</b><small id="scalePriceKg">R$ 0,00 / kg</small></div>
+    </div>
+    <div class="lcd">
+      <b id="scaleDisplay">0,000</b><span class="lcd-unit">kg</span>
+      <em id="scaleStable" class="stable-tag">PESANDO…</em>
+    </div>
+    <div class="scale-row">
+      <button class="btn btn-ghost" id="btnScaleAgain">🔄 Pesar novamente</button>
+      <label class="fld grow">Peso manual (kg)
+        <input id="scaleManual" inputmode="decimal" placeholder="ex.: 0,750" autocomplete="off">
+      </label>
+    </div>
+    <div class="scale-total">Subtotal: <b id="scaleTotal">R$ 0,00</b></div>
+    <button class="btn btn-primary btn-big w100" id="btnScaleConfirm">✔ Adicionar &nbsp;<kbd>Enter</kbd></button>
+  </div>
+</div>
+
+<!-- ===================== MODAL: PAGAMENTO ===================== -->
+<div class="modal" id="modalPay">
+  <div class="m-card m-pay">
+    <div class="m-head"><h3>💰 Pagamento</h3><button class="x" id="btnPayClose">✕</button></div>
+
+    <div class="pay-summary">
+      <div><small>Total da venda</small><b id="payTotal">R$ 0,00</b></div>
+      <div class="pay-remaining"><small>Falta pagar</small><b id="payRemaining">R$ 0,00</b></div>
+    </div>
+    <div id="payList" class="pay-list"></div>
+
+    <!-- etapa: escolha do método -->
+    <div class="pay-stage" id="stage-methods">
+      <label class="fld">Valor a pagar agora (para pagamento parcial / misto)
+        <input id="payAmount" inputmode="decimal" autocomplete="off">
+      </label>
+      <div class="methods">
+        <button class="method" data-method="dinheiro"><i>💵</i><b>Dinheiro</b><small>Com troco</small><kbd>1</kbd></button>
+        <button class="method" data-method="cartao"><i>💳</i><b>Cartão</b><small>Débito ou crédito</small><kbd>2</kbd></button>
+        <button class="method" data-method="pixqr"><i>📱</i><b>PIX — QR na tela</b><small>Cliente escaneia o código</small><kbd>3</kbd></button>
+        <button class="method" data-method="pixnfc"><i>📡</i><b>PIX — Maquininha</b><small>Por aproximação</small><kbd>4</kbd></button>
+      </div>
+    </div>
+
+    <!-- etapa: dinheiro -->
+    <div class="pay-stage" id="stage-cash" hidden>
+      <div class="stage-head"><button class="btn btn-ghost btn-sm" data-payback>← Voltar</button><h4>💵 Dinheiro</h4></div>
+      <label class="fld">Valor recebido
+        <input id="cashReceived" inputmode="decimal" placeholder="0,00" autocomplete="off">
+      </label>
+      <div class="cash-quick">
+        <button data-cash="exato">Exato</button>
+        <button data-cash="5">R$ 5</button>
+        <button data-cash="10">R$ 10</button>
+        <button data-cash="20">R$ 20</button>
+        <button data-cash="50">R$ 50</button>
+        <button data-cash="100">R$ 100</button>
+        <button data-cash="200">R$ 200</button>
+      </div>
+      <div class="cash-change" id="cashPreview">—</div>
+      <button class="btn btn-primary btn-big w100" id="btnCashOk">✔ Confirmar &nbsp;<kbd>Enter</kbd></button>
+    </div>
+
+    <!-- etapa: cartão -->
+    <div class="pay-stage" id="stage-card" hidden>
+      <div class="stage-head"><button class="btn btn-ghost btn-sm" data-payback>← Voltar</button><h4>💳 Cartão</h4></div>
+      <div id="cardIdle">
+        <div class="segmented seg-block" id="cardType">
+          <button data-ctype="debito" class="active">Débito</button>
+          <button data-ctype="credito">Crédito</button>
+        </div>
+        <label class="fld" id="parcelasWrap" hidden>Parcelas
+          <select id="cardParcelas"></select>
+        </label>
+        <button class="btn btn-primary btn-big w100" id="btnCardOk">Cobrar</button>
+      </div>
+      <div id="cardProcessing" class="processing" hidden>
+        <div class="spin">💳</div>
+        <p>Insira ou aproxime o cartão na maquininha…</p>
+      </div>
+      <div id="cardDone" class="approved" hidden>
+        <div class="ok-pop">✅</div>
+        <b>APROVADO</b>
+        <small id="cardAuth"></small>
+      </div>
+    </div>
+
+    <!-- etapa: PIX QR na tela -->
+    <div class="pay-stage" id="stage-pixqr" hidden>
+      <div class="stage-head"><button class="btn btn-ghost btn-sm" data-payback>← Voltar</button><h4>📱 PIX — QR Code na tela</h4></div>
+      <div class="pix-wrap">
+        <div class="qrbox"><canvas id="pixCanvas"></canvas></div>
+        <div class="pix-side">
+          <b id="pixAmount" class="pix-amount">R$ 0,00</b>
+          <small class="muted">Chave: <span id="pixKeyLabel"></span></small>
+          <div class="copybox">
+            <code id="pixCopy"></code>
+            <button class="btn btn-ghost btn-sm" id="btnPixCopy">📋 Copiar código</button>
+          </div>
+          <div class="pix-status" id="pixStatus"><span class="pulse-dot"></span> Aguardando pagamento…</div>
+          <button class="btn btn-primary" id="btnPixPaid">✅ Simular recebimento</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- etapa: PIX maquininha (aproximação) -->
+    <div class="pay-stage" id="stage-pixnfc" hidden>
+      <div class="stage-head"><button class="btn btn-ghost btn-sm" data-payback>← Voltar</button><h4>📡 PIX — Maquininha (aproximação)</h4></div>
+      <div class="nfc-area">
+        <div class="machine">
+          <div class="machine-screen">
+            <small>PIX por aproximação</small>
+            <b id="nfcAmount">R$ 0,00</b>
+            <span class="nfc-waves"><i></i><i></i><i></i></span>
+          </div>
+          <div class="machine-pad">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+        <div class="tap-phone">📱</div>
+      </div>
+      <div class="pix-status center" id="nfcStatus"><span class="pulse-dot"></span> Aguarde: aproxime o celular ou cartão…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: RECIBO ===================== -->
+<div class="modal" id="modalReceipt">
+  <div class="m-card m-receipt">
+    <div class="m-head"><h3>🧾 Cupom</h3><button class="x" data-close>✕</button></div>
+    <div class="receipt-scroll">
+      <div id="receiptPaper"></div>
+    </div>
+    <div class="receipt-actions">
+      <button class="btn btn-ghost" id="btnPrint">🖨️ Imprimir</button>
+      <button class="btn btn-primary btn-big" id="btnNewSale">🛒 Nova venda</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: PRODUTO ===================== -->
+<div class="modal" id="modalProduct">
+  <div class="m-card m-product">
+    <div class="m-head"><h3 id="productTitle">➕ Novo produto</h3><button class="x" data-close>✕</button></div>
+    <div class="form-grid">
+      <label class="fld col2">Nome do produto
+        <input id="pName" autocomplete="off">
+      </label>
+      <label class="fld">Categoria
+        <select id="pCat"></select>
+      </label>
+      <label class="fld">Unidade
+        <select id="pUnit">
+          <option value="un">Unidade (un)</option>
+          <option value="kg">Peso (kg) — balança</option>
+        </select>
+      </label>
+      <label class="fld">Preço varejo (R$)
+        <input id="pPrice" inputmode="decimal" autocomplete="off">
+      </label>
+      <label class="fld">Preço atacado (R$)
+        <input id="pPriceAta" inputmode="decimal" autocomplete="off">
+      </label>
+      <label class="fld">Qtd. mín. p/ atacado
+        <input id="pMinAta" inputmode="numeric" autocomplete="off">
+      </label>
+      <label class="fld">Estoque
+        <input id="pStock" inputmode="decimal" autocomplete="off">
+      </label>
+      <label class="fld">Cód. barras (vazio = gerar)
+        <input id="pBarcode" inputmode="numeric" autocomplete="off">
+      </label>
+    </div>
+    <div class="m-actions">
+      <button class="btn btn-danger-ghost" id="btnProductDelete" hidden>🗑 Excluir</button>
+      <span class="grow"></span>
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn btn-primary" id="btnProductSave">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: AJUSTES ===================== -->
+<div class="modal" id="modalConfig">
+  <div class="m-card m-config">
+    <div class="m-head"><h3>⚙️ Ajustes da loja</h3><button class="x" data-close>✕</button></div>
+    <div class="form-grid">
+      <label class="fld col2">Nome da loja<input id="cfgStore" autocomplete="off"></label>
+      <label class="fld">CNPJ (exibição)<input id="cfgCnpj" autocomplete="off"></label>
+      <label class="fld">Cidade<input id="cfgCity" autocomplete="off"></label>
+      <label class="fld col2">Chave PIX<input id="cfgPixKey" autocomplete="off"></label>
+    </div>
+    <div class="m-actions">
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button class="btn btn-primary" id="btnCfgSave">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: SIMULADOR DE LEITOR ===================== -->
+<div class="modal" id="modalSim">
+  <div class="m-card m-sim">
+    <div class="m-head"><h3>🧪 Simulador de leitor</h3><button class="x" data-close>✕</button></div>
+    <p class="muted small">Clique em <b>📡 Bipar</b> para simular a leitura do código — igual a um leitor USB de verdade.
+       Você também pode digitar qualquer código no caixa e pressionar Enter.</p>
+    <h4 class="sim-h">⚖️ Etiquetas de balança (peso embutido no código)</h4>
+    <div class="sim-actions"><button class="btn btn-ghost btn-sm" id="btnSimRegen">🎲 Gerar novos pesos</button></div>
+    <div class="sim-list" id="simScaleList"></div>
+    <h4 class="sim-h">🏷️ Produtos com código de barras EAN-13</h4>
+    <div class="sim-list" id="simEanList"></div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: ATALHOS ===================== -->
+<div class="modal" id="modalHelp">
+  <div class="m-card m-help">
+    <div class="m-head"><h3>⌨️ Atalhos e dicas</h3><button class="x" data-close>✕</button></div>
+    <table class="help-table">
+      <tr><td><kbd>F2</kbd></td><td>Abrir pagamento</td></tr>
+      <tr><td><kbd>F4</kbd></td><td>Cancelar venda atual</td></tr>
+      <tr><td><kbd>F6</kbd></td><td>Focar no campo de busca / código</td></tr>
+      <tr><td><kbd>F9</kbd></td><td>Alternar Varejo ⇄ Atacado</td></tr>
+      <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>Escolher forma de pagamento (no modal)</td></tr>
+      <tr><td><kbd>Enter</kbd></td><td>Confirmar (busca, balança, dinheiro)</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Voltar / fechar janela</td></tr>
+    </table>
+    <div class="help-note">
+      <b>Leitor de código de barras USB:</b> funciona direto — pode bipar em qualquer tela do caixa,
+      o código cai automaticamente no campo de busca.<br><br>
+      <b>Etiqueta de balança:</b> formato EAN-13 <code>2</code> + código do produto (6 díg.) + peso em gramas (5 díg.) + verificador.
+      Ex.: <code>2100001007508</code> = produto 100001 (Banana) com 0,750 kg.<br><br>
+      <b>Atacado:</b> o preço de atacado é aplicado automaticamente quando a quantidade atinge o mínimo do produto,
+      ou para a venda inteira quando o modo <b>📦 Atacado</b> está ativo.
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: CÂMERA ===================== -->
+<div class="modal" id="modalCam">
+  <div class="m-card m-cam">
+    <div class="m-head"><h3>📷 Ler código pela câmera</h3><button class="x" data-close>✕</button></div>
+    <video id="camVideo" playsinline muted></video>
+    <p class="muted center" id="camStatus">Iniciando câmera…</p>
+  </div>
+</div>
+
+<!-- ===================== MODAL: CONFIRMAÇÃO ===================== -->
+<div class="modal" id="modalConfirm">
+  <div class="m-card m-confirm">
+    <div class="m-head"><h3>⚠️ Confirmar</h3></div>
+    <p id="confirmMsg"></p>
+    <div class="m-actions">
+      <button class="btn btn-ghost" id="btnConfirmNo">Não</button>
+      <button class="btn btn-danger" id="btnConfirmYes">Sim, confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="js/qrcode.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
